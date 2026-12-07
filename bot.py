@@ -578,7 +578,7 @@ class MyClient(botpy.Client):
                     data, filename, source = picture
                     pic_url = image_host.publish(data, filename)
                     if pic_url:
-                        await send_image(message, pic_url, fortune_text + "\n\n" + source)
+                        await send_image(message, pic_url, fortune_text)
                         return None
             return fortune_text
 
