@@ -72,10 +72,23 @@ def search_pixiv_pic(tag: str) -> tuple[dict | None, str | None]:
     if not tag:
         return None, "汝想搜什么标签？试试「搜索P站 初音未来」。"
 
+    return _query_artwork(tag)
+
+
+def random_pixiv_pic() -> tuple[dict | None, str | None]:
+    """Fetch an all-ages random illustration using the established proxy."""
+    return _query_artwork()
+
+
+def _query_artwork(tag: str | None = None) -> tuple[dict | None, str | None]:
+    params = {"r18": 0, "num": 1, "size": "regular"}
+    if tag:
+        params["tag"] = tag
+
     try:
         response = requests.get(
             _API_URL,
-            params={"r18": 0, "num": 1, "size": "regular", "tag": tag},
+            params=params,
             headers=_HEADERS,
             timeout=_TIMEOUT,
             proxies=_PROXIES,
@@ -91,6 +104,8 @@ def search_pixiv_pic(tag: str) -> tuple[dict | None, str | None]:
         return None, "这次没找到合适的图，换个标签再试试吧。"
 
     for artwork in payload.get("data") or []:
+        if artwork.get("r18"):
+            continue
         if (artwork.get("urls") or {}).get("regular"):
             return artwork, None
 

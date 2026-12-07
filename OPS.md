@@ -114,6 +114,8 @@ sudo systemctl restart holobot   # 重启生效
 
 ## 端口相关（镜像/幻影坦克发不出图时查）
 
+随机图片和今日运势配图也需要图片服务可用。`acg_pic.py` 优先直连樱花 `https://www.dmoe.cc/random.php?return=json`，接口、图片下载或格式校验失败时切换到 Lolicon；Lolicon 固定 `r18=0`，复用 `pixiv_proxy`（默认回退 `steam_proxy`）。每张最多 10 MB，只发送验证过的 JPEG/PNG，结果通过本地图片服务提供给 QQ。旧 anosu/jitsu 图源已移除。
+
 ```bash
 # 确认图片服务端口在监听
 sudo ss -tlnp | grep 9900

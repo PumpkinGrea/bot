@@ -13,7 +13,7 @@ from aiohttp import web
 # 功能模块
 from fortune import get_fortune          # 今日运势
 from ai_module import ai_response        # DeepSeek text conversation
-from acg_pic import get_acg_pic          # 随机二次元图片（返回公网 URL）
+from acg_pic import get_acg_pic          # 随机二次元图片（图片字节、文件名、来源）
 from pixiv_pic import download_pixiv_image, format_pixiv_caption, search_pixiv_pic  # Pixiv 标签搜图
 from steam_info import query_game         # Steam 游戏查询（返回文本 + 封面 URL）
 from steam_player import query_player      # Steam 玩家查询（返回文本 + 头像 URL）
@@ -572,10 +572,14 @@ class MyClient(botpy.Client):
         # 2. 今日运势：文字 + 附一张随机二次元图（取图失败则只发文字）
         if text in ("今日运势", "抽签", "运势"):
             fortune_text = get_fortune(user_id)
-            pic_url = await asyncio.to_thread(get_acg_pic)
-            if pic_url:
-                await send_image(message, pic_url, fortune_text)
-                return None
+            if image_host.enabled:
+                picture = await asyncio.to_thread(get_acg_pic)
+                if picture:
+                    data, filename, source = picture
+                    pic_url = image_host.publish(data, filename)
+                    if pic_url:
+                        await send_image(message, pic_url, fortune_text + "\n\n" + source)
+                        return None
             return fortune_text
 
         # 1. 纯文本指令
@@ -705,10 +709,15 @@ class MyClient(botpy.Client):
 
         # 5. 随机二次元图片
         if "来张图" in text or "二次元" in text:
-            pic_url = await asyncio.to_thread(get_acg_pic)
-            if pic_url:
-                await send_image(message, pic_url, "汝要的图来啦～")
-                return None
+            if not image_host.enabled:
+                return "随机图片需要先启用图片服务（img_public_base）。"
+            picture = await asyncio.to_thread(get_acg_pic)
+            if picture:
+                data, filename, source = picture
+                pic_url = image_host.publish(data, filename)
+                if pic_url:
+                    await send_image(message, pic_url, "汝要的图来啦～\n\n" + source)
+                    return None
             return "呜，图库暂时连不上，待会再试试吧。"
 
         # 6. AI 生图：以「画图」开头
