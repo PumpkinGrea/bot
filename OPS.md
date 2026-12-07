@@ -108,6 +108,10 @@ sudo systemctl restart holobot   # 重启生效
 
 文字对话的 `DEEPSEEK_API_KEY` 使用 DeepSeek 官方平台密钥，接口为 `https://api.deepseek.com/chat/completions`，模型为官方别名 `deepseek-flash`。修改后重启 `holobot` 生效。`DRAW_API_KEY` 仍是绘图中转服务的独立密钥，二者不要混用。
 
+`ai_module.py` 使用 `reasoning_effort="low"`，声明官方 `deepseek_web_search` 和 `deepseek_read_url` 工具，由模型决定是否联网。搜索和网页读取均在 DeepSeek 服务端执行。历史保留原始 `reasoning_content`、`server_tool_calls`（含网页签名）供后续轮次使用，QQ 只收到最终文本和去重的引用链接。输出预算仍为 8192 tokens，包含思考与正文。
+
+识图使用同一个 `deepseek-flash` 接口。QQ 附件先由服务器下载（每张最多 10 MB），按最长边 2048 像素压缩为 JPEG，以内联图片提交，避免附件链接到期后无法追问。每条消息最多 4 张，每个会话仅保留最近 8 张图片；更早的图片移除但保留文字记录。图片及对话历史只驻留内存，重启或清空对话后释放。已有绘图、镜像等图片指令仍优先匹配。
+
 ## 端口相关（镜像/幻影坦克发不出图时查）
 
 ```bash

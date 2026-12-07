@@ -105,6 +105,8 @@ MENU_TEXT = (
 HELP_TEXT = (
     "汝想让咱做什么？发个「菜单」看看咱会的全部本事吧。\n"
     "・菜单 / 帮助 —— 看完整说明\n"
+    "・文字聊天 —— 可联网搜索、阅读链接；只发送最终答案\n"
+    "・图片 + 问题 —— 看图回答；只发图片则描述内容，每次最多4张\n"
     "・今日运势 —— 看汝今天的运势\n"
     "・查游戏 游戏名 —— 查 Steam 游戏信息（如「查游戏 双人成行」）\n"
     "・查玩家 主页链接/ID —— 查 Steam 玩家资料\n"
@@ -722,10 +724,8 @@ class MyClient(botpy.Client):
                 return None
             return err
 
-        # 7. AI fallback: text conversation only
-        if img_urls and not text:
-            return "咱现在只支持文字聊天，发句话再来找咱吧。"
-        ai_reply = await asyncio.to_thread(ai_response, session_id, text)
+        # 7. AI fallback: text and image understanding.
+        ai_reply = await asyncio.to_thread(ai_response, session_id, text, img_urls)
         return ai_reply
 
     # ========== 群聊：用户 @ 机器人时触发 ==========
