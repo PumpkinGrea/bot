@@ -9,15 +9,13 @@ import pixiv_pic
 
 class RandomImageTests(unittest.TestCase):
     @patch.object(acg, "_from_lolicon")
-    @patch.object(acg, "_from_sakura", side_effect=ValueError("bad image"))
-    def test_failed_download_uses_independent_fallback(self, sakura, lolicon):
+    def test_random_image_uses_lolicon(self, lolicon):
         lolicon.return_value = (b"image", "random.png", "source")
         self.assertEqual(acg.get_acg_pic(), lolicon.return_value)
         lolicon.assert_called_once_with()
 
     @patch.object(acg, "_from_lolicon", side_effect=ValueError("offline"))
-    @patch.object(acg, "_from_sakura", side_effect=ValueError("offline"))
-    def test_both_providers_unavailable(self, sakura, lolicon):
+    def test_lolicon_unavailable_returns_none(self, lolicon):
         self.assertIsNone(acg.get_acg_pic())
 
     def test_image_bytes_are_checked_not_just_http_headers(self):
