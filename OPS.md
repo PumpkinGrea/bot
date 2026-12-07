@@ -106,6 +106,8 @@ nano config_secret.py       # 改 API key
 sudo systemctl restart holobot   # 重启生效
 ```
 
+文字对话的 `DEEPSEEK_API_KEY` 使用 DeepSeek 官方平台密钥，接口为 `https://api.deepseek.com/chat/completions`，模型为官方别名 `deepseek-flash`。修改后重启 `holobot` 生效。`DRAW_API_KEY` 仍是绘图中转服务的独立密钥，二者不要混用。
+
 ## 端口相关（镜像/幻影坦克发不出图时查）
 
 ```bash

@@ -1,7 +1,4 @@
-# DeepSeek chat module through the configured Anthropic-compatible relay
-# (the same relay endpoint Claude Code uses). Text conversations retain
-# per-session memory. deepseek-flash is used for every request; image
-# understanding is intentionally unavailable for this model.
+# DeepSeek official Chat Completions API; text-only, per-session memory.
 import threading
 import time
 
@@ -13,10 +10,10 @@ except ImportError:
     DEEPSEEK_API_KEY = ""
 
 
-DEEPSEEK_BASE_URL = "https://api.site"
-# Valid relay models are deepseek-flash and deepseek-v4-pro.
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+# Official stable alias (currently DeepSeek V4.1 Flash).
 CHAT_MODEL = "deepseek-flash"
-# This budget covers both the relay's hidden thinking blocks and final text.
+# This budget covers hidden thinking and final text.
 # The bot only sends text blocks to QQ, so leave enough room for both.
 MAX_TOKENS = 8192
 REQUEST_TIMEOUT = 180
@@ -27,19 +24,12 @@ global_lock = threading.Lock()
 
 
 def _reply_text(response: dict) -> str:
-    """Extract the final text from an Anthropic Messages API response."""
-    content = response.get("content")
-    if isinstance(content, str):
-        reply = content
-    else:
-        reply = "".join(
-            block.get("text", "")
-            for block in (content or [])
-            if isinstance(block, dict) and block.get("type") == "text"
-        )
-    reply = str(reply).strip()
+    """Read only the final answer, never reasoning_content."""
+    choices = response.get("choices") or []
+    reply = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
+    reply = reply.strip() if isinstance(reply, str) else ""
     if not reply:
-        raise ValueError("中转服务没有返回文本内容")
+        raise ValueError("DeepSeek 未返回最终答案")
     return reply
 
 
@@ -60,10 +50,9 @@ def ai_response(session_id, user_msg: str) -> str:
 
         messages = chat_memory[session_id].copy()
         messages.append({"role": "user", "content": user_msg})
-        url = f"{DEEPSEEK_BASE_URL.rstrip('/')}/v1/messages"
+        url = f"{DEEPSEEK_BASE_URL.rstrip('/')}/chat/completions"
         headers = {
             "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
-            "anthropic-version": "2023-06-01",
             "Content-Type": "application/json",
         }
         data = {
@@ -71,6 +60,8 @@ def ai_response(session_id, user_msg: str) -> str:
             "messages": messages,
             "max_tokens": MAX_TOKENS,
             "temperature": 0.7,
+            "thinking": {"type": "enabled"},
+            "stream": False,
         }
 
         try:
