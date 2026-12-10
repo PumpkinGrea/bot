@@ -16,7 +16,7 @@ except ImportError:
 DRAW_GENERATE_URL = "https://api.site/v1/images/generations"
 DRAW_EDIT_URL = "https://api.site/v1/images/edits"
 DRAW_TASK_URL = "https://api.site/v1/tasks/{task_id}"
-DRAW_MODEL = "gpt-image-2"
+DRAW_MODEL = "gpt-image-2.5-flare"
 DRAW_SIZE = "1024x1024"
 DRAW_TIMEOUT = 300
 DRAW_POLL_INTERVAL = 2
